@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sayback — practise speaking, get word-level feedback</title>
+<meta name="description" content="Hear a target sentence, say it back, and get word-level feedback on your pronunciation plus one coach tip. Powered by Pollinations.">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1013">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23182029' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Z'/%3E%3Cpath d='M5 10v1a7 7 0 0 0 14 0v-1M12 18v4'/%3E%3C/svg%3E">
+<script defer src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.20/dist/connect.js"></script>
+<style>
+  :root {
+    --bg: #0d1013;
+    --surface: #14181d;
+    --surface-2: #1a2026;
+    --border: #262e36;
+    --border-strong: #39434d;
+    --fg: #e9ecef;
+    --muted: #96a1ac;
+    --accent: #3fb37f;
+    --accent-ink: #06130c;
+    --danger: #e06c5b;
+    --warn: #d9a44a;
+    --radius: 12px;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f5f5f2;
+      --surface: #ffffff;
+      --surface-2: #ececea;
+      --border: #ddddda;
+      --border-strong: #c6c6c2;
+      --fg: #1a1d1f;
+      --muted: #6a7176;
+      --accent: #0d7a52;
+      --accent-ink: #ffffff;
+      --danger: #b23f31;
+      --warn: #96690f;
+      color-scheme: light;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { height: 100%; }
+  body {
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--fg);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
+  svg.i { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  header {
+    width: 100%;
+    max-width: 540px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; }
+  .brand .mark {
+    width: 30px; height: 30px; border-radius: 8px;
+    display: grid; place-items: center;
+    background: var(--fg); color: var(--bg);
+  }
+  .brand .mark svg.i { width: 17px; height: 17px; }
+  h1 { font-size: 1.02rem; font-weight: 650; letter-spacing: -0.01em; }
+  h1 small { display: block; font-size: 0.68rem; font-weight: 450; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
+  polli-connect { font-size: 12px; }
+
+  main { width: 100%; max-width: 540px; display: flex; flex-direction: column; gap: 12px; }
+  .section-label {
+    font-size: 0.68rem; font-weight: 600; letter-spacing: 0.09em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+  }
+
+  .levels { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .levels::-webkit-scrollbar { display: none; }
+  .level {
+    flex: 0 0 auto;
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 44px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--fg);
+    border-radius: 10px;
+    padding: 0 12px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .level:active { transform: scale(0.97); }
+  .level:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .level[aria-pressed="true"] {
+    background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 600;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: none;
+  }
+  .card.show { display: block; animation: rise 0.22s ease-out; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .card .kicker { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+
+  .target-card { display: block; }
+  #sentence { font-size: 1.18rem; line-height: 1.45; font-weight: 550; letter-spacing: -0.01em; margin: 2px 0 12px; }
+  .target-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .speak {
+    background: none; border: 1px solid var(--border-strong); color: var(--fg);
+    border-radius: 10px; padding: 0 12px; min-height: 40px;
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.83rem; cursor: pointer;
+  }
+  .speak:disabled { opacity: 0.45; cursor: wait; }
+  .speak:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .best { color: var(--muted); font-size: 0.74rem; margin-left: auto; font-variant-numeric: tabular-nums; }
+
+  .custom-row { display: flex; gap: 8px; margin-top: 4px; }
+  .custom-row label { flex: 1; font-size: 0.8rem; color: var(--muted); }
+  .custom-row input {
+    width: 100%; margin-top: 4px;
+    background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 10px;
+    color: var(--fg); padding: 10px 12px; font-size: 0.95rem;
+  }
+  .custom-row input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  button.primary {
+    border-radius: 10px;
+    padding: 0 16px;
+    min-height: 52px;
+    width: 100%;
+    font-size: 0.98rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: var(--accent); color: var(--accent-ink);
+    transition: transform 0.1s, opacity 0.15s;
+  }
+  button.primary:active { transform: scale(0.98); }
+  button.primary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.primary:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary.recording { background: var(--danger); color: #fff; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(224, 108, 91, 0.45); } 100% { box-shadow: 0 0 0 14px rgba(224, 108, 91, 0); } }
+  button.primary.recording { animation: pulse 1.4s ease-out infinite; }
+  .rec-sub { font-size: 0.74rem; font-weight: 450; opacity: 0.8; font-variant-numeric: tabular-nums; }
+
+  .score-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+  .score { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .score-sub { color: var(--muted); font-size: 0.82rem; }
+  .heard { color: var(--muted); font-size: 0.74rem; margin-left: auto; font-variant-numeric: tabular-nums; }
+  .meter { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; margin-bottom: 12px; }
+  .meter i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+  .meter i.low { background: var(--danger); }
+  .diff { font-size: 1.05rem; line-height: 1.7; }
+  .w { padding: 0 1px; border-radius: 4px; }
+  .w.ok { color: var(--accent); }
+  .w.miss { color: var(--danger); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+  .extra { color: var(--warn); font-size: 0.84rem; margin-top: 8px; }
+  .transcript { color: var(--muted); font-size: 0.8rem; margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px; }
+
+  .tip {
+    display: flex; gap: 8px; align-items: flex-start;
+    background: var(--surface-2); border-radius: 8px;
+    padding: 9px 11px; font-size: 0.88rem; color: var(--fg);
+    margin-top: 12px;
+  }
+  .tip svg.i { margin-top: 2px; color: var(--accent); }
+  .tip .spinner { flex: none; margin-top: 3px; }
+  .tip .ex { display: block; color: var(--muted); margin-top: 4px; }
+  .spinner { width: 14px; height: 14px; border: 2px solid var(--border-strong); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .playback { width: 100%; margin-top: 12px; height: 36px; }
+  .error { color: var(--danger); font-size: 0.9rem; }
+  .sub { color: var(--muted); font-size: 0.85rem; }
+
+  .overlay {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(8, 11, 14, 0.62);
+    backdrop-filter: blur(2px);
+    display: grid; place-items: center;
+    padding: 16px;
+  }
+  .modal {
+    width: 100%; max-width: 340px;
+    background: var(--surface); border: 1px solid var(--border-strong);
+    border-radius: 14px; padding: 20px;
+    animation: rise 0.2s ease-out;
+  }
+  .modal h2 { font-size: 1.1rem; font-weight: 650; margin-bottom: 6px; }
+  .modal p { color: var(--muted); font-size: 0.88rem; margin-bottom: 14px; }
+  .modal .m-actions { display: grid; gap: 8px; }
+  .modal .m-actions button {
+    border-radius: 10px; padding: 0 16px; min-height: 48px;
+    font-size: 0.95rem; font-weight: 600; cursor: pointer; border: 1px solid transparent;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    background: var(--accent); color: var(--accent-ink);
+  }
+  .modal .m-actions button.ghost { background: var(--surface); color: var(--fg); border-color: var(--border-strong); font-weight: 500; }
+  .modal .m-actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .modal .code {
+    font-size: 1.3rem; font-weight: 700; letter-spacing: 0.14em;
+    text-align: center; padding: 12px; margin: 4px 0 10px;
+    background: var(--surface-2); border-radius: 10px;
+    font-variant-numeric: tabular-nums; user-select: all;
+  }
+  .modal .wait { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 0.85rem; margin-bottom: 12px; }
+  .modal a.buttonlike {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 46px; border-radius: 10px; text-decoration: none;
+    background: var(--accent); color: var(--accent-ink);
+    font-weight: 600; font-size: 0.95rem; margin-bottom: 10px;
+  }
+
+  footer { margin-top: 16px; display: flex; gap: 12px; align-items: center; font-size: 0.74rem; color: var(--muted); }
+  footer a { color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="mark"><svg class="i" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Z"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/></svg></span>
+    <h1>Sayback<small>Pronunciation coach</small></h1>
+  </div>
+  <polli-connect></polli-connect>
+</header>
+
+<main>
+  <section>
+    <div class="section-label" id="level-label">Difficulty</div>
+    <div class="levels" role="group" aria-labelledby="level-label"></div>
+  </section>
+
+  <section class="card target-card show" id="targetCard">
+    <div class="section-label">Target sentence</div>
+    <p id="sentence"></p>
+    <div class="custom-row" id="customRow" hidden>
+      <label for="customInput">Your own sentence
+        <input id="customInput" maxlength="200" placeholder="Type a sentence, then press Use">
+      </label>
+      <button class="speak" id="customUse">Use</button>
+    </div>
+    <div class="target-row">
+      <button class="speak" id="play">
+        <svg class="i" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5Z"/></svg>
+        Hear it
+      </button>
+      <button class="speak" id="another">
+        <svg class="i" viewBox="0 0 24 24"><path d="M20 11A8 8 0 0 0 6.3 6.3L4 8.5M4 4v4.5h4.5"/><path d="M4 13a8 8 0 0 0 13.7 4.7L20 15.5M20 20v-4.5h-4.5"/></svg>
+        Another
+      </button>
+      <span class="best" id="best"></span>
+    </div>
+  </section>
+
+  <button class="primary" id="rec">
+    <svg class="i" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Z"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/></svg>
+    <span id="recLabel">Start recording</span>
+    <span class="rec-sub" id="recSub"></span>
+  </button>
+
+  <section class="card" id="result" aria-live="polite"></section>
+</main>
+
+<footer>
+  <a href="https://pollinations.ai/?ref=badge"><img src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg" alt="Made with pollinations.ai" height="20"></a>
+  <span>speech · <b>whisper-large-v3</b> · your balance, your practice</span>
+</footer>
+
+<script>
+// Pure word-alignment core — no DOM, kept verifiable with node --check + asserts.
+function normWord(w) {
+  return String(w).toLowerCase().replace(/[^a-z0-9']/g, "").replace(/^'+|'+$/g, "");
+}
+function tokenize(text) {
+  return String(text).trim().split(/\s+/).map(normWord).filter(Boolean);
+}
+// Longest-common-subsequence alignment of said words onto target words.
+// Returns the matched target indices and the transcript words left over.
+function alignWords(target, said) {
+  const m = target.length, n = said.length;
+  const dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
+  for (let i = m - 1; i >= 0; i--) {
+    for (let j = n - 1; j >= 0; j--) {
+      dp[i][j] = target[i] === said[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+  const hit = new Set();
+  const extra = [];
+  let i = 0, j = 0;
+  while (i < m && j < n) {
+    if (target[i] === said[j]) { hit.add(i); i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
+    else { extra.push(said[j]); j++; }
+  }
+  while (j < n) extra.push(said[j++]);
+  return { hit, extra };
+}
+function scoreOf(target, hit) {
+  return target.length ? Math.round((100 * hit.size) / target.length) : 0;
+}
+</script>
+
+<script>
+(() => {
+"use strict";
+
+const API = "https://gen.pollinations.ai";
+const STT_MODEL = "openai/whisper-large-v3";   // paid_only: false — free balances work
+const TTS_MODEL = "openai/tts-1";              // paid_only: false
+const TTS_VOICE = "alloy";
+const TEXT_MODEL = "openai/gpt-5.4-nano";      // paid_only: false
+
+const SENTENCES = {
+  easy: [
+    "The sun rises in the east.",
+    "I would like a glass of water.",
+    "My sister works at a hospital.",
+    "We walked to the park after lunch.",
+    "This book is easy to read.",
+    "He plays football every weekend.",
+    "The coffee is too hot to drink.",
+    "They arrived early this morning.",
+  ],
+  medium: [
+    "She thoroughly enjoyed the thunderstorm from the safety of her porch.",
+    "The librarian recommended three novels about rural life.",
+    "Regular exercise improves both strength and flexibility.",
+    "He carefully measured the ingredients before baking the bread.",
+    "The weather forecast predicts light showers on Thursday.",
+    "Our flight was delayed because of heavy fog at the airport.",
+    "Technology changes faster than most people can adapt.",
+    "The children gathered around the campfire to tell stories.",
+  ],
+  hard: [
+    "She sells seashells by the seashore.",
+    "Very few veterans knew of the view from the vineyard.",
+    "The sixth sheikh's sixth sheep's sick.",
+    "Peter Piper picked a peck of pickled peppers.",
+    "Red lorry, yellow lorry, red lorry, yellow lorry.",
+    "Three thin thieves thought a thousand thoughts.",
+    "A proper copper coffee pot.",
+    "The thirty-third thirsty traveller thanked them.",
+  ],
+};
+const LEVELS = [
+  { id: "easy", label: "Easy" },
+  { id: "medium", label: "Medium" },
+  { id: "hard", label: "Hard" },
+  { id: "custom", label: "Custom" },
+];
+
+const ICONS = {
+  bulb: '<path d="M9 18h6m-5 3h4M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.3-1 2.1h-5c0-.8-.3-1.6-1-2.1A6 6 0 0 1 12 3Z"/>',
+  camera: '<path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="3.5"/>',
+};
+const svg = (path, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
+
+const $ = (id) => document.getElementById(id);
+const levelsEl = document.querySelector(".levels");
+const sentenceEl = $("sentence"), play = $("play"), another = $("another");
+const customRow = $("customRow"), customInput = $("customInput"), customUse = $("customUse");
+const recBtn = $("rec"), recLabel = $("recLabel"), recSub = $("recSub");
+const resultEl = $("result"), bestEl = $("best");
+
+let level = LEVELS[0];
+let current = { key: "", text: "" };
+let busy = false;
+let recorder = null, mediaStream = null, chunks = [], recStart = 0, recTimer = null;
+let currentAudio = null;
+let recordedBlob = null, lastRecordUrl = null;
+const bestScores = JSON.parse(localStorage.getItem("sayback-best") || "{}");
+const getKey = () => document.querySelector("polli-connect")?.apiKey || null;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// Level chips
+for (const l of LEVELS) {
+  const b = document.createElement("button");
+  b.className = "level";
+  b.textContent = l.label;
+  b.setAttribute("aria-pressed", l === level);
+  b.onclick = () => {
+    level = l;
+    document.querySelectorAll(".level").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    customRow.hidden = l.id !== "custom";
+    if (l.id === "custom") {
+      customInput.focus();
+      setSentence(customInput.value.trim(), "custom");
+    } else {
+      pickRandom();
+    }
+  };
+  levelsEl.appendChild(b);
+}
+
+function pickRandom() {
+  const pool = SENTENCES[level.id];
+  let text = pool[Math.floor(Math.random() * pool.length)];
+  // Avoid repeating the same sentence back to back.
+  if (pool.length > 1 && text === current.text) text = pool[(pool.indexOf(text) + 1) % pool.length];
+  setSentence(text, level.id);
+}
+
+function setSentence(text, key) {
+  current = { key: `${key}:${text}`, text: text || "" };
+  sentenceEl.textContent = current.text || "Type a sentence above, then press Use.";
+  play.disabled = !current.text;
+  another.disabled = level.id === "custom";
+  const best = bestScores[current.key];
+  bestEl.textContent = best === undefined ? "" : `Best ${best}%`;
+}
+
+customUse.onclick = () => {
+  const text = customInput.value.trim().replace(/\s+/g, " ");
+  if (!text) { customInput.focus(); return; }
+  setSentence(text, "custom");
+};
+customInput.addEventListener("keydown", (e) => { if (e.key === "Enter") customUse.onclick(); });
+another.onclick = pickRandom;
+
+// --- Hear the target (Pollinations TTS; local synthesis as fallback) ---
+play.onclick = async () => {
+  if (!current.text || play.disabled) return;
+  play.disabled = true;
+  try {
+    const key = getKey();
+    if (key) {
+      const res = await fetch(`${API}/audio/${encodeURIComponent(current.text)}?voice=${TTS_VOICE}&model=${TTS_MODEL}`, {
+        headers: { Authorization: `Bearer ${key}` },
+      });
+      if (!res.ok) throw new Error(`TTS ${res.status}`);
+      const blob = await res.blob();
+      currentAudio?.pause();
+      currentAudio = new Audio(URL.createObjectURL(blob));
+      await currentAudio.play();
+    } else {
+      speakLocal(current.text);
+    }
+  } catch {
+    speakLocal(current.text);
+  } finally {
+    play.disabled = false;
+  }
+};
+function speakLocal(text) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+}
+
+// --- Record the attempt ---
+recBtn.onclick = () => {
+  if (busy) return;
+  if (recorder && recorder.state === "recording") { recorder.stop(); return; }
+  if (!current.text) return;
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    showError("This browser has no microphone recording support.");
+    return;
+  }
+  if (!getKey()) {
+    signInGate().then(startRec).catch(() => {});
+    return;
+  }
+  startRec();
+};
+
+async function startRec() {
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch {
+    showError("Microphone blocked. Allow mic access in the browser, then try again.");
+    return;
+  }
+  mediaStream = stream;
+  const mime = pickMime();
+  recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+  chunks = [];
+  recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+  recorder.onstop = onRecStop;
+  recorder.start();
+  recStart = Date.now();
+  recBtn.classList.add("recording");
+  recLabel.textContent = "Recording — tap to stop";
+  recSub.textContent = "0s";
+  recTimer = setInterval(() => {
+    const s = Math.floor((Date.now() - recStart) / 1000);
+    recSub.textContent = `${s}s`;
+    if (s >= 30) recorder.stop();
+  }, 500);
+}
+
+function pickMime() {
+  for (const t of ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"]) {
+    if (MediaRecorder.isTypeSupported(t)) return t;
+  }
+  return "";
+}
+
+async function onRecStop() {
+  clearInterval(recTimer);
+  recTimer = null;
+  mediaStream?.getTracks().forEach((t) => t.stop());
+  mediaStream = null;
+  recBtn.classList.remove("recording");
+  recLabel.textContent = "Start recording";
+  recSub.textContent = "";
+  const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+  recordedBlob = blob;
+  if (blob.size < 2000) {
+    showError("That clip was too short — say the whole sentence.");
+    return;
+  }
+  await evaluate(blob);
+}
+
+// --- Transcribe, diff, score ---
+async function evaluate(blob) {
+  busy = true;
+  resultEl.className = "card show";
+  resultEl.innerHTML = `<div class="kicker">Result</div>
+    <p class="sub"><span class="spinner"></span> Transcribing your recording…</p>`;
+  try {
+    const data = await transcribe(blob);
+    const target = tokenize(current.text);
+    const said = tokenize(data.text || "");
+    if (!target.length || !said.length) {
+      showError("Couldn't hear any words. Try again somewhere quieter.");
+      return;
+    }
+    const { hit, extra } = alignWords(target, said);
+    const pct = scoreOf(target, hit);
+    renderResult(target, hit, pct, extra, data);
+    saveBest(pct);
+    loadTip(target, hit, extra, data.text || "");
+  } catch (err) {
+    showError(`Couldn't transcribe that: ${esc(String(err.message || err).slice(0, 140))}`);
+  } finally {
+    busy = false;
+  }
+}
+
+function transcribe(blob) {
+  const ext = (blob.type.match(/mp4|webm|ogg|m4a|wav|mp3/) || ["webm"])[0];
+  const fd = new FormData();
+  fd.append("file", blob, `speech.${ext}`);
+  fd.append("model", STT_MODEL);
+  fd.append("language", "en");
+  fd.append("response_format", "verbose_json");
+  fd.append("temperature", "0");
+  return fetch(`${API}/v1/audio/transcriptions`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${getKey()}` },
+    body: fd,
+  }).then(async (res) => {
+    if (!res.ok) {
+      const body = await res.text();
+      throw new Error(res.status === 401 ? "Sign in first (top right)." : `API ${res.status}: ${body.slice(0, 120)}`);
+    }
+    return res.json();
+  });
+}
+
+// Target words with their raw casing, skipping tokens that carry no letters
+// (a bare dash would shift the alignment indices).
+function rawWords(text) {
+  return String(text).trim().split(/\s+/).filter((w) => normWord(w));
+}
+
+function renderResult(target, hit, pct, extra, data) {
+  const raw = rawWords(current.text);
+  const dur = endOf(data);
+  const diff = raw.map((w, i) => `<span class="w ${hit.has(i) ? "ok" : "miss"}">${esc(w)}</span>`).join(" ");
+  if (lastRecordUrl) URL.revokeObjectURL(lastRecordUrl);
+  lastRecordUrl = recordedBlob ? URL.createObjectURL(recordedBlob) : null;
+  resultEl.innerHTML = `
+    <div class="kicker">Result</div>
+    <div class="score-row">
+      <span class="score">${pct}%</span>
+      <span class="score-sub">words matched</span>
+      ${dur ? `<span class="heard">heard in ${dur.toFixed(1)}s</span>` : ""}
+    </div>
+    <div class="meter" aria-hidden="true"><i class="${pct < 50 ? "low" : ""}" style="width:${pct}%"></i></div>
+    <p class="diff">${diff}</p>
+    ${extra.length ? `<p class="extra">Also heard, not in the target: ${esc(extra.join(", "))}</p>` : ""}
+    <p class="transcript">Model heard: ${esc(String(data.text || "").slice(0, 200))}</p>
+    <div class="tip" id="tipbox"><span class="spinner"></span><span>Getting a coach tip…</span></div>
+    ${lastRecordUrl ? `<audio class="playback" controls src="${lastRecordUrl}" aria-label="Your recording"></audio>` : ""}`;
+}
+
+function endOf(data) {
+  const segs = Array.isArray(data.segments) ? data.segments : [];
+  const words = Array.isArray(data.words) ? data.words : [];
+  const last = (arr, k) => arr.length ? Math.max(...arr.map((s) => Number(s[k]) || 0)) : 0;
+  return Math.max(last(segs, "end"), last(words, "end")) || 0;
+}
+
+function saveBest(pct) {
+  const prev = bestScores[current.key];
+  if (prev === undefined || pct > prev) {
+    bestScores[current.key] = pct;
+    try { localStorage.setItem("sayback-best", JSON.stringify(bestScores)); } catch { /* nicety only */ }
+  }
+  const best = bestScores[current.key];
+  bestEl.textContent = `Best ${best}%`;
+}
+
+function showError(msg) {
+  resultEl.className = "card show";
+  resultEl.innerHTML = `<div class="kicker">Result</div>
+    <p class="error">${msg}</p>
+    <p class="sub">Check the mic, then record again.</p>`;
+}
+
+// --- Coach tip (text model, JSON mode) ---
+async function loadTip(target, hit, extra, transcript) {
+  const box = $("tipbox");
+  if (!box) return;
+  const missed = target.filter((_, i) => !hit.has(i));
+  try {
+    const res = await fetch(`${API}/v1/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${getKey()}` },
+      body: JSON.stringify({
+        model: TEXT_MODEL,
+        messages: [
+          { role: "system", content: 'You are a concise English pronunciation coach. Reply with ONLY a JSON object, no markdown: {"tip": "one sentence on the single biggest issue in the attempt", "example": "how to pronounce one problem word, with a short phonetic hint"}. Write in English.' },
+          { role: "user", content: JSON.stringify({ target: current.text, transcript, missed_words: missed, extra_words: extra }) },
+        ],
+        response_format: { type: "json_object" },
+        max_tokens: 200,
+      }),
+    });
+    if (!res.ok) throw new Error(`API ${res.status}`);
+    const data = await res.json();
+    const raw = data.choices?.[0]?.message?.content ?? "";
+    let tip = null;
+    try { tip = JSON.parse(raw); }
+    catch {
+      const m = raw.match(/\{[\s\S]*\}/);
+      if (m) tip = JSON.parse(m[0]);
+    }
+    if (!box.isConnected) return;
+    if (tip?.tip) {
+      box.innerHTML = `${svg(ICONS.bulb)}<span>${esc(String(tip.tip).slice(0, 240))}${tip.example ? `<span class="ex">${esc(String(tip.example).slice(0, 200))}</span>` : ""}</span>`;
+    } else {
+      box.remove();
+    }
+  } catch {
+    box?.remove(); // tip is a nicety — a failed call must not disturb the score
+  }
+}
+
+// --- Sign-in gate: the same RFC 8628 device flow pattern as point-and-learn ---
+function signInGate() {
+  return new Promise((resolve, reject) => {
+    let cancelled = false;
+    const overlay = document.createElement("div");
+    overlay.className = "overlay";
+    overlay.innerHTML = `
+      <div class="modal" role="dialog" aria-modal="true" aria-label="Sign in to practise">
+        <h2>Sign in to practise</h2>
+        <p>Transcription and the coach tip use your own Pollinations balance, so nobody shares a key.
+        Free balances work — every model here is free-tier.</p>
+        <div class="m-actions">
+          <button id="gateConnect">Connect Pollinations</button>
+          <button class="ghost" id="gateCancel">Not now</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    let cleanup = null;
+    const close = (result) => {
+      cancelled = true;
+      cleanup?.();
+      overlay.remove();
+      result ? resolve(result) : reject(new Error("cancelled"));
+    };
+    const done = (r) => close(r);
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay || e.target.id.startsWith("gateCancel")) done(null);
+    });
+    const onEsc = (e) => { if (e.key === "Escape") { e.stopPropagation(); done(null); } };
+    document.addEventListener("keydown", onEsc);
+    overlay.querySelector("#gateConnect").focus();
+    overlay.querySelector("#gateConnect").onclick = async () => {
+      const box = overlay.querySelector(".modal");
+      box.innerHTML = `<h2>Approve on your phone or desktop</h2>
+        <div class="code" id="gateCode">…</div>
+        <p>Open the link, approve the code, and your practice continues by itself.</p>
+        <a class="buttonlike" id="gateOpen" target="_blank" rel="noopener">${svg(ICONS.camera)} Open enter.pollinations.ai</a>
+        <div class="wait"><span class="spinner"></span> Waiting for approval…</div>
+        <div class="m-actions"><button class="ghost" id="gateCancel2" style="width:100%">Cancel</button></div>`;
+      box.querySelector("#gateOpen").focus();
+      let code = "…", verify = "https://enter.pollinations.ai/device", interval = 5000;
+      try {
+        let start = await fetch("https://enter.pollinations.ai/api/device/code", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ client_id: "sayback" }),
+        });
+        if (!start.ok) start = await fetch("https://enter.pollinations.ai/api/device/code", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+        });
+        if (!start.ok) throw new Error(`device code ${start.status}`);
+        const d = await start.json();
+        code = d.user_code; verify = d.verification_uri_complete || d.verification_uri;
+        interval = (d.interval || 5) * 1000;
+      } catch (err) {
+        box.innerHTML = `<h2>Couldn't start sign-in</h2><p class="error">${esc(String(err.message || err))}</p>
+          <div class="m-actions"><button class="ghost" id="gateCancel3" style="width:100%">Close</button></div>`;
+        return;
+      }
+      box.querySelector("#gateCode").textContent = code;
+      box.querySelector("#gateOpen").href = verify;
+      cleanup = () => document.removeEventListener("keydown", onEsc);
+      const poll = async () => {
+        while (true) {
+          if (cancelled) return;
+          await new Promise((r) => setTimeout(r, interval));
+          if (cancelled) return;
+          const t = await fetch("https://enter.pollinations.ai/api/device/token", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ device_code: d.device_code }),
+          }).catch(() => null);
+          if (!t || !t.ok) continue;
+          const j = await t.json().catch(() => null);
+          if (j?.access_token || j?.key || j?.api_key) {
+            const token = j.access_token || j.key || j.api_key;
+            document.querySelector("polli-connect").apiKey = token;
+            done(token);
+            return;
+          }
+        }
+      };
+      poll();
+    };
+  });
+}
+
+// Start on a fresh easy sentence.
+pickRandom();
+})();
+</script>
+</body>
+</html>
