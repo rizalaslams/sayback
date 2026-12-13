@@ -81,6 +81,15 @@ h1 small { display: block; font-family: var(--serif); font-style: italic; font-s
   flex: none;
 }
 polli-connect { font-size: 12px; }
+/* Theme the widget to the phrasebook cobalt. Its package stylesheet derives
+   the whole palette from --polli-hue (default 85, the warm cream look) and
+   loads unlayered-but-first in <head>, so these page rules win. Scoped to
+   :root so the portalled account menu matches the button. */
+:root {
+  --polli-hue: 268;
+  --polli-color-text-strong: var(--ink);
+  --polli-font-body: var(--sans);
+}
 
 main { width: 100%; max-width: 960px; display: flex; flex-direction: column; gap: 14px; }
 .col-flow { display: flex; flex-direction: column; gap: 14px; }
