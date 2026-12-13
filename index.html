@@ -5,287 +5,357 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sayback — practise speaking, get word-level feedback</title>
 <meta name="description" content="Hear a target sentence, say it back, and get word-level feedback on your pronunciation plus one coach tip. Powered by Pollinations.">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1013">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f2">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23182029' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Z'/%3E%3Cpath d='M5 10v1a7 7 0 0 0 14 0v-1M12 18v4'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#20419a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2320419a' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Z'/%3E%3Cpath d='M5 10v1a7 7 0 0 0 14 0v-1M12 18v4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;500;600;700&family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap">
 <script defer src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.20/dist/connect.js"></script>
 <style>
-  :root {
-    --bg: #0e1113;
-    --surface: #14181d;
-    --surface-2: #1a2026;
-    --border: #262e36;
-    --border-strong: #39434d;
-    --fg: #e9ecef;
-    --muted: #96a1ac;
-    --accent: #3fb37f;
-    --accent-ink: #06130c;
-    --danger: #e06c5b;
-    --warn: #d9a44a;
-    --radius: 12px;
-    color-scheme: dark;
-  }
-  @media (prefers-color-scheme: light) {
-    :root {
-      --bg: #faf9f6;
-      --surface: #ffffff;
-      --surface-2: #f0efeb;
-      --border: #ddddda;
-      --border-strong: #c6c6c2;
-      --fg: #1a1d1f;
-      --muted: #6a7176;
-      --accent: #0d7a52;
-      --accent-ink: #ffffff;
-      --danger: #b23f31;
-      --warn: #96690f;
-      color-scheme: light;
-    }
-  }
-  * { box-sizing: border-box; margin: 0; }
-  html { height: 100%; }
-  body {
-    min-height: 100dvh;
-    background: var(--bg);
-    color: var(--fg);
-    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
-  }
-  svg.i { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+:root {
+  color-scheme: light;
+  --paper: #fdfdfa;
+  --paper-2: #f2f3ec;
+  --ink: #1b2342;
+  --ink-2: #46516e;
+  --line: #d7d9df;
+  --line-strong: #b9bdcb;
+  --cobalt: #20419a;
+  --cobalt-deep: #16294f;
+  --cobalt-tint: #e8edf8;
+  --verm: #c13a2b;
+  --verm-deep: #a92e21;
+  --serif: "Spectral", Georgia, serif;
+  --sans: "Archivo Narrow", "Helvetica Neue", Arial, sans-serif;
+  --radius: 4px;
+}
+* { box-sizing: border-box; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+html { scrollbar-color: var(--line-strong) var(--paper); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100dvh;
+  padding: 0 14px 18px;
+}
+::selection { background: var(--cobalt-tint); color: var(--cobalt-deep); }
+:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+svg.i { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
-  header {
-    width: 100%;
-    max-width: 960px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 14px;
-  }
-  .brand { display: flex; align-items: center; gap: 9px; }
-  .brand .mark {
-    width: 30px; height: 30px; border-radius: 8px;
-    display: grid; place-items: center;
-    background: var(--fg); color: var(--bg);
-  }
-  .brand .mark svg.i { width: 17px; height: 17px; }
-  h1 { font-size: 1.02rem; font-weight: 650; letter-spacing: -0.01em; }
-  h1 small { display: block; font-size: 0.68rem; font-weight: 450; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
-  polli-connect { font-size: 12px; }
+header {
+  width: 100%;
+  margin: 0 -14px 18px; /* body padding is 14px — cancel it for the full-bleed band */
+  background: var(--cobalt);
+  color: #fff;
+}
+.header-in {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand .mark {
+  width: 32px; height: 32px; border-radius: var(--radius); flex: none;
+  display: grid; place-items: center;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+}
+.brand .mark svg.i { width: 18px; height: 18px; }
+h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.01em; margin: 0; line-height: 1.15; }
+h1 small { display: block; font-family: var(--serif); font-style: italic; font-size: 0.78rem; font-weight: 400; opacity: 0.85; letter-spacing: 0; }
+.connect-chip {
+  background: #fff;
+  color: var(--ink);
+  border-radius: var(--radius);
+  padding: 3px 6px;
+  flex: none;
+}
+polli-connect { font-size: 12px; }
 
-  main { width: 100%; max-width: 960px; display: flex; flex-direction: column; gap: 12px; }
-  .col-flow { display: flex; flex-direction: column; gap: 12px; }
-  .demo {
-    border: 1.5px dashed var(--border-strong); border-radius: var(--radius);
-    padding: 16px; color: var(--fg); background: var(--surface);
-  }
-  .demo .demo-note { font-size: 0.8rem; color: var(--muted); margin: 2px 0 12px; }
-  .feedback:has(#result.show) .demo { display: none; }
-  @media (min-width: 960px) {
-    main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
-    .feedback { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 12px; }
-  }
-  .section-label {
-    font-size: 0.68rem; font-weight: 600; letter-spacing: 0.09em;
-    text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
-  }
+main { width: 100%; max-width: 960px; display: flex; flex-direction: column; gap: 14px; }
+.col-flow { display: flex; flex-direction: column; gap: 14px; }
+@media (min-width: 960px) {
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 26px; align-items: start; }
+  .feedback { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 14px; }
+}
 
-  .levels { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-  .levels::-webkit-scrollbar { display: none; }
-  .level {
-    flex: 0 0 auto;
-    display: inline-flex; align-items: center; gap: 6px;
-    min-height: 44px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--fg);
-    border-radius: 10px;
-    padding: 0 12px;
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: border-color 0.15s, background 0.15s;
-  }
-  .level:active { transform: scale(0.97); }
-  .level:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .level[aria-pressed="true"] {
-    background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600;
-  }
+.levels {
+  display: flex; gap: 4px; overflow-x: auto; padding-bottom: 2px;
+  border-bottom: 1.5px solid var(--line);
+  scrollbar-width: none;
+}
+.levels::-webkit-scrollbar { display: none; }
+.level {
+  flex: 0 0 auto;
+  background: none;
+  color: var(--ink-2);
+  border: none;
+  border-bottom: 2.5px solid transparent;
+  margin-bottom: -1.5px;
+  padding: 8px 10px 7px;
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.level:active { transform: scale(0.97); }
+.level:focus-visible { outline: 2px solid var(--cobalt); outline-offset: -2px; }
+.level[aria-pressed="true"] { color: var(--cobalt); border-bottom-color: var(--cobalt); }
 
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px;
-    display: none;
-  }
-  .card.show { display: block; animation: rise 0.22s ease-out; }
-  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  .card .kicker { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.entry {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 18px 18px 14px;
+  position: relative;
+}
+.entry .no {
+  position: absolute; top: 14px; right: 16px;
+  font-family: var(--serif); font-style: italic;
+  font-size: 0.85rem; color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+#sentence {
+  font-family: var(--serif);
+  font-size: 1.7rem;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0 44px 14px 0;
+  min-height: 1.4em;
+}
+.entry-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px dotted var(--line-strong); padding-top: 12px; }
+.ghostbtn {
+  background: none;
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  border-radius: var(--radius);
+  padding: 0 12px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.ghostbtn:hover { border-color: var(--cobalt); background: var(--cobalt-tint); }
+.ghostbtn:disabled { opacity: 0.45; cursor: wait; }
+.ghostbtn:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+.best { color: var(--ink-2); font-size: 0.8rem; margin-left: auto; font-variant-numeric: tabular-nums; font-style: italic; font-family: var(--serif); }
 
-  .target-card { display: block; border-top: 3px solid var(--accent); }
-  #sentence { font-size: 1.6rem; line-height: 1.4; font-weight: 700; letter-spacing: -0.015em; margin: 2px 0 14px; }
-  .target-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .speak {
-    background: none; border: 1px solid var(--border-strong); color: var(--fg);
-    border-radius: 10px; padding: 0 12px; min-height: 44px;
-    display: inline-flex; align-items: center; gap: 6px;
-    font-size: 0.83rem; cursor: pointer;
-  }
-  .speak:disabled { opacity: 0.45; cursor: wait; }
-  .speak:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .best { color: var(--muted); font-size: 0.74rem; margin-left: auto; font-variant-numeric: tabular-nums; }
+.custom-row { display: flex; gap: 8px; margin-top: 12px; }
+.custom-row[hidden] { display: none; }
+.custom-row label { flex: 1; font-size: 0.82rem; color: var(--ink-2); }
+.custom-row input {
+  width: 100%;
+  margin-top: 4px;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--ink);
+  padding: 10px 12px;
+  font-family: var(--serif);
+  font-size: 1rem;
+  caret-color: var(--cobalt);
+}
+.custom-row input:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 1px; }
 
-  .custom-row { display: flex; gap: 8px; margin-top: 4px; }
-  .custom-row label { flex: 1; font-size: 0.8rem; color: var(--muted); }
-  .custom-row input {
-    width: 100%; margin-top: 4px;
-    background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 10px;
-    color: var(--fg); padding: 10px 12px; font-size: 0.95rem;
-  }
-  .custom-row input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button.primary {
+  border-radius: var(--radius);
+  padding: 0 16px;
+  min-height: 52px;
+  width: 100%;
+  font-family: var(--sans);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--cobalt);
+  color: #fff;
+  transition: transform 0.1s, opacity 0.15s;
+}
+button.primary:hover { background: var(--cobalt-deep); }
+button.primary:active { transform: scale(0.98); }
+button.primary:focus-visible { outline: 2px solid var(--cobalt-deep); outline-offset: 2px; }
+button.primary:disabled { opacity: 0.45; cursor: not-allowed; }
+button.primary.recording { background: var(--verm); }
+button.primary.recording:hover { background: var(--verm-deep); }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--verm) 45%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+button.primary.recording { animation: pulse 1.4s ease-out infinite; }
+#rec { position: relative; }
+#rec.recording::after {
+  content: ""; position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+  width: 54px; height: 22px;
+  background: repeating-linear-gradient(90deg, #fff 0 3px, transparent 3px 7px);
+  background-size: 200% 100%;
+  animation: dance 0.7s linear infinite;
+  opacity: 0.85;
+}
+@keyframes dance { 0% { background-position: 0 0; } 100% { background-position: -14px 0; } }
+.rec-sub { font-size: 0.76rem; font-weight: 400; opacity: 0.9; font-variant-numeric: tabular-nums; }
 
-  button.primary {
-    border-radius: 10px;
-    padding: 0 16px;
-    min-height: 52px;
-    width: 100%;
-    font-size: 0.98rem;
-    font-weight: 600;
-    cursor: pointer;
-    border: 1px solid transparent;
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    background: var(--accent); color: var(--accent-ink);
-    transition: transform 0.1s, opacity 0.15s;
-  }
-  button.primary:active { transform: scale(0.98); }
-  button.primary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  button.primary:disabled { opacity: 0.45; cursor: not-allowed; }
-  button.primary.recording { background: var(--danger); color: var(--accent-ink); }
-  @keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 45%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
-  button.primary.recording { animation: pulse 1.4s ease-out infinite; }
-  button.primary.recording .rec-sub { opacity: 1; color: var(--accent-ink); }
-  #rec { position: relative; }
-  #rec.recording::after {
-    content: ""; position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
-    width: 54px; height: 22px;
-    background: repeating-linear-gradient(90deg, var(--accent-ink) 0 3px, transparent 3px 7px);
-    background-size: 200% 100%;
-    animation: dance 0.7s linear infinite;
-    opacity: 0.85;
-  }
-  @keyframes dance { 0% { background-position: 0 0; } 100% { background-position: -14px 0; } }
-  .rec-sub { font-size: 0.74rem; font-weight: 450; opacity: 0.8; font-variant-numeric: tabular-nums; }
+.demo {
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  padding: 14px;
+  color: var(--ink);
+  background: var(--paper);
+}
+.demo .demo-note { font-family: var(--serif); font-style: italic; font-size: 0.85rem; color: var(--ink-2); margin: 0 0 12px; }
+.feedback:has(#result.show) .demo { display: none; }
 
-  .score-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
-  .score { font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-  .score-sub { color: var(--muted); font-size: 0.82rem; }
-  .heard { color: var(--muted); font-size: 0.74rem; margin-left: auto; font-variant-numeric: tabular-nums; }
-  .meter { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; margin-bottom: 12px; }
-  .meter i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
-  .meter i.low { background: var(--danger); }
-  .diff { font-size: 1.05rem; line-height: 1.7; }
-  .w { padding: 0 1px; border-radius: 4px; }
-  .w.ok { color: var(--accent); }
-  .w.miss { color: var(--danger); text-decoration: line-through; text-decoration-thickness: 1.5px; }
-  .extra { color: var(--warn); font-size: 0.84rem; margin-top: 8px; }
-  .transcript { color: var(--muted); font-size: 0.8rem; margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px; }
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: none;
+}
+.card.show { display: block; animation: rise 0.22s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-  .tip {
-    display: flex; gap: 8px; align-items: flex-start;
-    background: var(--surface-2); border-radius: 8px;
-    padding: 9px 11px; font-size: 0.88rem; color: var(--fg);
-    margin-top: 12px;
-  }
-  .tip svg.i { margin-top: 2px; color: var(--accent); }
-  .tip .spinner { flex: none; margin-top: 3px; }
-  .tip .ex { display: block; color: var(--muted); margin-top: 4px; }
-  .spinner { width: 14px; height: 14px; border: 2px solid var(--border-strong); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
+.score-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.score { font-family: var(--serif); font-size: 2.1rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.score-sub { color: var(--ink-2); font-size: 0.82rem; }
+.heard { color: var(--ink-2); font-size: 0.76rem; margin-left: auto; font-variant-numeric: tabular-nums; }
+.meter { height: 5px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+.meter i { display: block; height: 100%; border-radius: 2px; background: var(--cobalt); }
+.meter i.low { background: var(--verm); }
 
-  .playback { width: 100%; margin-top: 12px; height: 36px; }
-  .error { color: var(--danger); font-size: 0.9rem; }
-  .sub { color: var(--muted); font-size: 0.85rem; }
+/* The say-it line: the diff set like phrasebook print. Each word settles as
+   the line is typeset (one authored moment; delays set inline per word). */
+.diff { font-family: var(--serif); font-size: 1.25rem; line-height: 1.75; }
+.w { display: inline-block; padding: 0 1px; animation: settle 0.26s ease-out both; }
+@keyframes settle { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+.w.ok { border-bottom: 2px solid var(--cobalt); margin-bottom: -2px; }
+.w.miss { color: var(--verm); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.extra { color: var(--ink-2); font-family: var(--serif); font-style: italic; font-size: 0.9rem; margin: 10px 0 0; }
+.extra::before { content: "† "; font-style: normal; color: var(--verm); }
+.transcript { color: var(--ink-2); font-size: 0.8rem; margin: 10px 0 0; border-top: 1px solid var(--line); padding-top: 8px; }
 
-  .overlay {
-    position: fixed; inset: 0; z-index: 50;
-    background: rgba(8, 11, 14, 0.62);
-    backdrop-filter: blur(2px);
-    display: grid; place-items: center;
-    padding: 16px;
-  }
-  .modal {
-    width: 100%; max-width: 340px;
-    background: var(--surface); border: 1px solid var(--border-strong);
-    border-radius: 14px; padding: 20px;
-    animation: rise 0.2s ease-out;
-  }
-  .modal h2 { font-size: 1.1rem; font-weight: 650; margin-bottom: 6px; }
-  .modal p { color: var(--muted); font-size: 0.88rem; margin-bottom: 14px; }
-  .modal .m-actions { display: grid; gap: 8px; }
-  .modal .m-actions button {
-    border-radius: 10px; padding: 0 16px; min-height: 48px;
-    font-size: 0.95rem; font-weight: 600; cursor: pointer; border: 1px solid transparent;
-    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-    background: var(--accent); color: var(--accent-ink);
-  }
-  .modal .m-actions button.ghost { background: var(--surface); color: var(--fg); border-color: var(--border-strong); font-weight: 500; }
-  .modal .m-actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .modal .code {
-    font-size: 1.3rem; font-weight: 700; letter-spacing: 0.14em;
-    text-align: center; padding: 12px; margin: 4px 0 10px;
-    background: var(--surface-2); border-radius: 10px;
-    font-variant-numeric: tabular-nums; user-select: all;
-  }
-  .modal .wait { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 0.85rem; margin-bottom: 12px; }
-  .modal a.buttonlike {
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    min-height: 46px; border-radius: 10px; text-decoration: none;
-    background: var(--accent); color: var(--accent-ink);
-    font-weight: 600; font-size: 0.95rem; margin-bottom: 10px;
-  }
+.tip {
+  display: flex; gap: 8px; align-items: flex-start;
+  background: var(--paper-2);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font-family: var(--serif);
+  font-size: 0.92rem;
+  color: var(--ink);
+  margin-top: 12px;
+}
+.tip svg.i { margin-top: 3px; color: var(--cobalt); }
+.tip .spinner { flex: none; margin-top: 3px; }
+.tip .ex { display: block; color: var(--verm-deep); font-weight: 600; margin-top: 4px; }
+.spinner { width: 14px; height: 14px; border: 2px solid var(--line-strong); border-top-color: var(--cobalt); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
-  footer { width: 100%; max-width: 960px; margin-top: 16px; display: flex; gap: 12px; align-items: center; font-size: 0.74rem; color: var(--muted); }
-  footer a { color: var(--muted); }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation: none !important; transition: none !important; }
-  }
+.playback { width: 100%; margin-top: 12px; height: 36px; accent-color: var(--cobalt); }
+.error { color: var(--verm-deep); font-family: var(--serif); font-size: 0.95rem; margin: 0; }
+.sub { color: var(--ink-2); font-size: 0.85rem; margin: 6px 0 0; }
+
+.overlay {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(22, 41, 79, 0.55);
+  display: grid; place-items: center;
+  padding: 16px;
+}
+.modal {
+  width: 100%; max-width: 340px;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 20px;
+  animation: rise 0.2s ease-out;
+}
+.modal h2 { font-family: var(--serif); font-size: 1.2rem; font-weight: 700; margin: 0 0 8px; }
+.modal p { color: var(--ink-2); font-size: 0.88rem; margin: 0 0 14px; }
+.modal .m-actions { display: grid; gap: 8px; }
+.modal .m-actions button {
+  border-radius: var(--radius);
+  padding: 0 16px;
+  min-height: 48px;
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cobalt);
+  color: #fff;
+}
+.modal .m-actions button:hover { background: var(--cobalt-deep); }
+.modal .m-actions button.ghost { background: var(--paper); color: var(--ink); border-color: var(--line-strong); font-weight: 500; }
+.modal .m-actions button.ghost:hover { background: var(--paper-2); }
+.modal .m-actions button:focus-visible { outline: 2px solid var(--cobalt-deep); outline-offset: 2px; }
+
+footer {
+  width: 100%; max-width: 960px;
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex; gap: 12px; align-items: center;
+  font-size: 0.76rem;
+  color: var(--ink-2);
+}
+footer a { color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
 </style>
 </head>
 <body>
+<span id="live" class="sr-only" role="status" aria-live="polite"></span>
 <header>
-  <div class="brand">
-    <span class="mark"><svg class="i" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Z"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/></svg></span>
-    <h1>Sayback<small>Pronunciation coach</small></h1>
+  <div class="header-in">
+    <div class="brand">
+      <span class="mark"><svg class="i" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Z"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/></svg></span>
+      <h1>Sayback<small>a pocket pronunciation coach</small></h1>
+    </div>
+    <span class="connect-chip"><polli-connect></polli-connect></span>
   </div>
-  <polli-connect></polli-connect>
 </header>
 
 <main>
   <div class="col-flow">
-  <section>
-    <div class="section-label" id="level-label">Difficulty</div>
-    <div class="levels" role="group" aria-labelledby="level-label"></div>
-  </section>
+  <nav class="levels" role="group" aria-label="Difficulty"></nav>
 
-  <section class="card target-card show" id="targetCard">
-    <div class="section-label">Target sentence</div>
+  <section class="entry">
+    <span class="no" id="entryNo">№ 1</span>
     <p id="sentence"></p>
     <div class="custom-row" id="customRow" hidden>
       <label for="customInput">Your own sentence
         <input id="customInput" maxlength="200" placeholder="Type a sentence, then press Use">
       </label>
-      <button class="speak" id="customUse">Use</button>
+      <button class="ghostbtn" id="customUse">Use</button>
     </div>
-    <div class="target-row">
-      <button class="speak" id="play">
+    <div class="entry-row">
+      <button class="ghostbtn" id="play">
         <svg class="i" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5Z"/></svg>
         Hear it
       </button>
-      <button class="speak" id="another">
+      <button class="ghostbtn" id="another">
         <svg class="i" viewBox="0 0 24 24"><path d="M20 11A8 8 0 0 0 6.3 6.3L4 8.5M4 4v4.5h4.5"/><path d="M4 13a8 8 0 0 0 13.7 4.7L20 15.5M20 20v-4.5h-4.5"/></svg>
         Another
       </button>
@@ -302,12 +372,11 @@
 
   <aside class="feedback">
     <div class="demo" aria-hidden="true">
-      <div class="section-label" style="color:var(--warn)">Example feedback</div>
       <p class="demo-note">Hit <b>Start recording</b>, say the sentence, and this panel fills with your own words.</p>
       <div class="score-row"><span class="score">78</span><span class="score-sub">score</span><span class="heard">9/12 words</span></div>
       <div class="meter"><i style="width:78%"></i></div>
       <p class="diff">My sister <span class="w ok">works</span> <span class="w ok">at</span> a <span class="w miss">hospital</span>.</p>
-      <div class="tip"><span class="ex" style="margin:0">Words marked <s>red</s> were skipped or unheard — try slowing down on those.</span></div>
+      <p class="demo-note" style="margin:8px 0 0">a coach tip lands here after your first try</p>
     </div>
     <section class="card" id="result" aria-live="polite"></section>
   </aside>
@@ -403,7 +472,6 @@ const LEVELS = [
 
 const ICONS = {
   bulb: '<path d="M9 18h6m-5 3h4M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.3-1 2.1h-5c0-.8-.3-1.6-1-2.1A6 6 0 0 1 12 3Z"/>',
-  camera: '<path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="3.5"/>',
 };
 const svg = (path, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
 
@@ -412,19 +480,22 @@ const levelsEl = document.querySelector(".levels");
 const sentenceEl = $("sentence"), play = $("play"), another = $("another");
 const customRow = $("customRow"), customInput = $("customInput"), customUse = $("customUse");
 const recBtn = $("rec"), recLabel = $("recLabel"), recSub = $("recSub");
-const resultEl = $("result"), bestEl = $("best");
+const resultEl = $("result"), bestEl = $("best"), entryNoEl = $("entryNo");
+const liveEl = $("live");
+const connectEl = document.querySelector("polli-connect");
 
 let level = LEVELS[0];
+let entryIndex = 0;
 let current = { key: "", text: "" };
 let busy = false;
 let recorder = null, mediaStream = null, chunks = [], recStart = 0, recTimer = null;
 let currentAudio = null;
 let recordedBlob = null, lastRecordUrl = null;
 const bestScores = JSON.parse(localStorage.getItem("sayback-best") || "{}");
-const getKey = () => document.querySelector("polli-connect")?.apiKey || null;
+const getKey = () => connectEl?.apiKey || null;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-// Level chips
+// Level tabs
 for (const l of LEVELS) {
   const b = document.createElement("button");
   b.className = "level";
@@ -449,16 +520,19 @@ function pickRandom() {
   let text = pool[Math.floor(Math.random() * pool.length)];
   // Avoid repeating the same sentence back to back.
   if (pool.length > 1 && text === current.text) text = pool[(pool.indexOf(text) + 1) % pool.length];
+  entryIndex = pool.indexOf(text) + 1;
   setSentence(text, level.id);
 }
 
 function setSentence(text, key) {
   current = { key: `${key}:${text}`, text: text || "" };
   sentenceEl.textContent = current.text || "Type a sentence above, then press Use.";
+  entryNoEl.textContent = key === "custom" ? "№ —" : `№ ${entryIndex || "—"}`;
   play.disabled = !current.text;
   another.disabled = level.id === "custom";
+  recBtn.disabled = busy || !current.text;
   const best = bestScores[current.key];
-  bestEl.textContent = best === undefined ? "" : `Best ${best}%`;
+  bestEl.textContent = best === undefined ? "" : `best ${best}%`;
 }
 
 customUse.onclick = () => {
@@ -505,22 +579,71 @@ recBtn.onclick = () => {
   if (recorder && recorder.state === "recording") { recorder.stop(); return; }
   if (!current.text) return;
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-    showError("This browser has no microphone recording support.");
+    showError("This browser has no microphone recording support.", "Try Chrome, Edge, or Safari, then record again.");
     return;
   }
   if (!getKey()) {
-    signInGate().then(startRec).catch(() => {});
+    connectFirst().then(startRec).catch(() => {});
     return;
   }
   startRec();
 };
+
+// Sign-in runs through the official <polli-connect> element in the header
+// (OAuth code flow, BYOP). This notice just points at it and continues the
+// recording on its own once the key arrives via the element's change event.
+function connectFirst() {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const overlay = document.createElement("div");
+    overlay.className = "overlay";
+    overlay.innerHTML = `
+      <div class="modal" role="dialog" aria-modal="true" aria-label="Connect to practise">
+        <h2>Connect to practise</h2>
+        <p>Transcription and the coach tip use your own Pollinations balance, so nobody shares a key.
+        Free balances work — every model here is free-tier. Use the <b>Connect</b> button at the top right;
+        this continues by itself once you're in.</p>
+        <div class="m-actions">
+          <button id="gateRetry">I'm connected</button>
+          <button class="ghost" id="gateCancel">Not now</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      connectEl?.removeEventListener("change", onChange);
+      document.removeEventListener("keydown", onKey);
+      overlay.remove();
+      recBtn.focus();
+      ok ? resolve() : reject(new Error("cancelled"));
+    };
+    const onChange = () => { if (getKey()) finish(true); };
+    const onKey = (e) => {
+      if (e.key === "Escape") { e.stopPropagation(); finish(false); return; }
+      if (e.key !== "Tab") return;
+      const focusables = [...overlay.querySelectorAll("button")];
+      if (!focusables.length) return;
+      const first = focusables[0], last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (document.activeElement === last || !overlay.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+    };
+    connectEl?.addEventListener("change", onChange);
+    document.addEventListener("keydown", onKey);
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay || e.target.id === "gateCancel") finish(false);
+    });
+    overlay.querySelector("#gateRetry").onclick = () => finish(true);
+    overlay.querySelector("#gateCancel").focus();
+  });
+}
 
 async function startRec() {
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch {
-    showError("Microphone blocked. Allow mic access in the browser, then try again.");
+    showError("Microphone blocked.", "Allow mic access in the browser, then try again.");
     return;
   }
   mediaStream = stream;
@@ -559,7 +682,7 @@ async function onRecStop() {
   const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
   recordedBlob = blob;
   if (blob.size < 2000) {
-    showError("That clip was too short — say the whole sentence.");
+    showError("That clip was too short — say the whole sentence.", "Record again, and keep talking until the sentence is done.");
     return;
   }
   await evaluate(blob);
@@ -568,9 +691,9 @@ async function onRecStop() {
 // --- Transcribe, diff, score ---
 async function evaluate(blob) {
   busy = true;
+  recBtn.disabled = true;
   resultEl.className = "card show";
-  resultEl.innerHTML = `<div class="kicker">Result</div>
-    <p class="sub"><span class="spinner"></span> Transcribing your recording…</p>`;
+  resultEl.innerHTML = `<p class="sub"><span class="spinner"></span> Transcribing your recording…</p>`;
   try {
     const data = await transcribe(blob);
     const target = tokenize(current.text);
@@ -585,9 +708,10 @@ async function evaluate(blob) {
     saveBest(pct);
     loadTip(target, hit, extra, data.text || "");
   } catch (err) {
-    showError(`Couldn't transcribe that: ${esc(String(err.message || err).slice(0, 140))}`);
+    showError(`Couldn't transcribe that: ${String(err.message || err).slice(0, 140)}`, "Check your connection, then record again.");
   } finally {
     busy = false;
+    recBtn.disabled = !current.text;
   }
 }
 
@@ -621,11 +745,11 @@ function rawWords(text) {
 function renderResult(target, hit, pct, extra, data) {
   const raw = rawWords(current.text);
   const dur = endOf(data);
-  const diff = raw.map((w, i) => `<span class="w ${hit.has(i) ? "ok" : "miss"}">${esc(w)}</span>`).join(" ");
+  const diff = raw.map((w, i) => `<span class="w ${hit.has(i) ? "ok" : "miss"}" style="animation-delay:${i * 22}ms">${esc(w)}</span>`).join(" ");
   if (lastRecordUrl) URL.revokeObjectURL(lastRecordUrl);
   lastRecordUrl = recordedBlob ? URL.createObjectURL(recordedBlob) : null;
+  liveEl.textContent = `${pct}% — ${hit.size} of ${target.length} words matched`;
   resultEl.innerHTML = `
-    <div class="kicker">Result</div>
     <div class="score-row">
       <span class="score">${pct}%</span>
       <span class="score-sub">words matched</span>
@@ -633,7 +757,7 @@ function renderResult(target, hit, pct, extra, data) {
     </div>
     <div class="meter" aria-hidden="true"><i class="${pct < 50 ? "low" : ""}" style="width:${pct}%"></i></div>
     <p class="diff">${diff}</p>
-    ${extra.length ? `<p class="extra">Also heard, not in the target: ${esc(extra.join(", "))}</p>` : ""}
+    ${extra.length ? `<p class="extra">also heard, not in the target: ${esc(extra.join(", "))}</p>` : ""}
     <p class="transcript">Model heard: ${esc(String(data.text || "").slice(0, 200))}</p>
     <div class="tip" id="tipbox"><span class="spinner"></span><span>Getting a coach tip…</span></div>
     ${lastRecordUrl ? `<audio class="playback" controls src="${lastRecordUrl}" aria-label="Your recording"></audio>` : ""}`;
@@ -653,14 +777,14 @@ function saveBest(pct) {
     try { localStorage.setItem("sayback-best", JSON.stringify(bestScores)); } catch { /* nicety only */ }
   }
   const best = bestScores[current.key];
-  bestEl.textContent = `Best ${best}%`;
+  bestEl.textContent = `best ${best}%`;
 }
 
-function showError(msg) {
+function showError(msg, hint = "") {
+  liveEl.textContent = hint ? `${msg} ${hint}` : msg;
   resultEl.className = "card show";
-  resultEl.innerHTML = `<div class="kicker">Result</div>
-    <p class="error">${msg}</p>
-    <p class="sub">Check the mic, then record again.</p>`;
+  resultEl.innerHTML = `<p class="error">${esc(msg)}</p>
+    ${hint ? `<p class="sub">${esc(hint)}</p>` : ""}`;
 }
 
 // --- Coach tip (text model, JSON mode) ---
@@ -700,91 +824,6 @@ async function loadTip(target, hit, extra, transcript) {
   } catch {
     box?.remove(); // tip is a nicety — a failed call must not disturb the score
   }
-}
-
-// --- Sign-in gate: the same RFC 8628 device flow pattern as point-and-learn ---
-function signInGate() {
-  return new Promise((resolve, reject) => {
-    let cancelled = false;
-    const overlay = document.createElement("div");
-    overlay.className = "overlay";
-    overlay.innerHTML = `
-      <div class="modal" role="dialog" aria-modal="true" aria-label="Sign in to practise">
-        <h2>Sign in to practise</h2>
-        <p>Transcription and the coach tip use your own Pollinations balance, so nobody shares a key.
-        Free balances work — every model here is free-tier.</p>
-        <div class="m-actions">
-          <button id="gateConnect">Connect Pollinations</button>
-          <button class="ghost" id="gateCancel">Not now</button>
-        </div>
-      </div>`;
-    document.body.appendChild(overlay);
-    let cleanup = null;
-    const close = (result) => {
-      cancelled = true;
-      cleanup?.();
-      overlay.remove();
-      result ? resolve(result) : reject(new Error("cancelled"));
-    };
-    const done = (r) => close(r);
-    overlay.addEventListener("click", (e) => {
-      if (e.target === overlay || e.target.id.startsWith("gateCancel")) done(null);
-    });
-    const onEsc = (e) => { if (e.key === "Escape") { e.stopPropagation(); done(null); } };
-    document.addEventListener("keydown", onEsc);
-    overlay.querySelector("#gateConnect").focus();
-    overlay.querySelector("#gateConnect").onclick = async () => {
-      const box = overlay.querySelector(".modal");
-      box.innerHTML = `<h2>Approve on your phone or desktop</h2>
-        <div class="code" id="gateCode">…</div>
-        <p>Open the link, approve the code, and your practice continues by itself.</p>
-        <a class="buttonlike" id="gateOpen" target="_blank" rel="noopener">${svg(ICONS.camera)} Open enter.pollinations.ai</a>
-        <div class="wait"><span class="spinner"></span> Waiting for approval…</div>
-        <div class="m-actions"><button class="ghost" id="gateCancel2" style="width:100%">Cancel</button></div>`;
-      box.querySelector("#gateOpen").focus();
-      let code = "…", verify = "https://enter.pollinations.ai/device", interval = 5000;
-      try {
-        let start = await fetch("https://enter.pollinations.ai/api/device/code", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ client_id: "sayback" }),
-        });
-        if (!start.ok) start = await fetch("https://enter.pollinations.ai/api/device/code", {
-          method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
-        });
-        if (!start.ok) throw new Error(`device code ${start.status}`);
-        const d = await start.json();
-        code = d.user_code; verify = d.verification_uri_complete || d.verification_uri;
-        interval = (d.interval || 5) * 1000;
-      } catch (err) {
-        box.innerHTML = `<h2>Couldn't start sign-in</h2><p class="error">${esc(String(err.message || err))}</p>
-          <div class="m-actions"><button class="ghost" id="gateCancel3" style="width:100%">Close</button></div>`;
-        return;
-      }
-      box.querySelector("#gateCode").textContent = code;
-      box.querySelector("#gateOpen").href = verify;
-      cleanup = () => document.removeEventListener("keydown", onEsc);
-      const poll = async () => {
-        while (true) {
-          if (cancelled) return;
-          await new Promise((r) => setTimeout(r, interval));
-          if (cancelled) return;
-          const t = await fetch("https://enter.pollinations.ai/api/device/token", {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ device_code: d.device_code }),
-          }).catch(() => null);
-          if (!t || !t.ok) continue;
-          const j = await t.json().catch(() => null);
-          if (j?.access_token || j?.key || j?.api_key) {
-            const token = j.access_token || j.key || j.api_key;
-            document.querySelector("polli-connect").apiKey = token;
-            done(token);
-            return;
-          }
-        }
-      };
-      poll();
-    };
-  });
 }
 
 // Start on a fresh easy sentence.

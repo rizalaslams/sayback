@@ -2,12 +2,14 @@
 
 [![Made with pollinations.ai](https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg)](https://pollinations.ai/?ref=badge)
 
-Practise speaking English: hear a target sentence spoken by a model, say
-it back out loud, and get word-level feedback — which words you hit,
-which you missed or skipped — plus a score and one coach tip. Built for
-[Pollinations](https://gen.pollinations.ai) quest #20022 (practise
-speaking with feedback, on the [quest board](https://enter.pollinations.ai/quests)),
-one static HTML file, no build step, no server.
+**Live: https://rizalaslams.github.io/sayback/**
+
+Practise speaking English: hear a target sentence spoken by a model, say it
+back out loud, and get word-level feedback — which words you hit, which you
+missed or skipped — plus a score and one coach tip. Built for
+[Pollinations](https://gen.pollinations.ai) (quest #20022 origin; now in the
+[app catalog](https://enter.pollinations.ai/apps) pipeline), one static HTML
+file, no build step, no server.
 
 ## How it works
 
@@ -29,20 +31,23 @@ one static HTML file, no build step, no server.
   timestamps. The API path is the primary and only transcription route.
 - The transcript is diffed word by word against the target with a
   longest-common-subsequence alignment (case- and punctuation-blind):
-  matched words turn green, missed or skipped words are struck through
-  in red, leftover transcript words are listed as "also heard", and the
-  score is the percentage of target words matched. Segment timestamps
-  from `verbose_json` show how long the model heard you speak. You can
-  replay your own recording next to the model's audio.
+  matched words turn cobalt-underlined, missed or skipped words are
+  struck through in red, leftover transcript words are listed as a
+  daggered margin note, and the score is the percentage of target words
+  matched. Segment timestamps from `verbose_json` show how long the
+  model heard you speak. You can replay your own recording next to the
+  model's audio.
 - One coach tip comes from `POST /v1/chat/completions` with
   `openai/gpt-5.4-nano` (`paid_only: false`) and
   `response_format: json_object` — the model sees the target, the
   transcript, the missed words, and returns a one-sentence tip plus a
   pronunciation example for one problem word.
-- Sign in with the `<polli-connect>` drop-in (RFC 8628 device flow) so
+- Sign in with the `<polli-connect>` drop-in (OAuth code flow, BYOP) so
   every transcription and tip bills the visitor's own Pollinations
-  balance; keys are never asked for or stored. Best scores per sentence
-  live in `localStorage`.
+  balance; keys are never asked for or stored. The app runs no custom
+  auth code — the official element handles connect, consent, and the
+  balance menu; practice resumes by itself once the key arrives. Best
+  scores per sentence live in `localStorage`.
 
 ## Run it
 
@@ -50,20 +55,29 @@ It is one file. Mic access needs a secure context — open it via
 localhost or HTTPS:
 
 ```bash
-npx serve apps/sayback        # or any static server, then open the URL
+npx serve .            # or any static server, then open the URL
 ```
 
-Deploy when ready:
+Deployed on GitHub Pages from `main`. Also hostable via the Pollinations
+sites host:
 
 ```bash
-npx @pollinations/cli sites deploy ./ --name sayback
+polli sites deploy ./ --name sayback
 ```
+
+## Design
+
+Pocket phrasebook: cobalt two-ink print on bright newsprint white,
+Archivo Narrow for the shell, Spectral for the phrases, and a word-level
+"say-it line" as the signature. See [DESIGN.md](DESIGN.md);
+product truth in [PRODUCT.md](PRODUCT.md).
 
 ## Stack
 
 Vanilla HTML/CSS/JS in a single file. No framework, no dependencies
 beyond the `polli-connect` element from
-[`@pollinations/ui`](https://www.npmjs.com/package/@pollinations/ui).
+[`@pollinations/ui`](https://www.npmjs.com/package/@pollinations/ui)
+(CDN script tag) and two Google Fonts.
 API surface verified against the upstream `pollinations/pollinations`
 docs (`APIDOCS.md`: `/v1/audio/transcriptions`, `GET /audio/{text}`,
 `/v1/chat/completions`) and the model registry (`shared/registry/`).
