@@ -49,7 +49,9 @@ hues.
 ## Components
 
 - Header: full-bleed cobalt band; brand mark (outlined mic), name + italic
-  Spectral subline; `<polli-connect>` on a white chip.
+  Spectral subline; `<polli-connect>` button themed to sit directly on the
+  band — solid paper, sharp corners, ink text (page rule beats the package
+  stylesheet; widget palette set to cobalt via `--polli-hue: 268`).
 - Tabs: uppercase Archivo Narrow, 2.5px cobalt underline for the active level,
   hairline bottom rule across.
 - Entry card: № number (italic Spectral, top right), phrase, dotted leader

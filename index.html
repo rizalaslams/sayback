@@ -73,12 +73,16 @@ header {
 .brand .mark svg.i { width: 18px; height: 18px; }
 h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.01em; margin: 0; line-height: 1.15; }
 h1 small { display: block; font-family: var(--serif); font-style: italic; font-size: 0.78rem; font-weight: 400; opacity: 0.85; letter-spacing: 0; }
-.connect-chip {
-  background: #fff;
-  color: var(--ink);
+.header-in polli-connect { flex: none; }
+/* One frame: the themed button sits directly on the cobalt band — solid
+   paper, sharp corners, ink text. This rule is later than the package
+   stylesheet, so it beats its tinted wash and pill radius. */
+.header-in polli-connect button[data-intent="brand"] {
+  background: var(--paper);
   border-radius: var(--radius);
-  padding: 3px 6px;
-  flex: none;
+}
+.header-in polli-connect button[data-intent="brand"]:hover {
+  background: var(--cobalt-tint);
 }
 polli-connect { font-size: 12px; }
 /* Theme the widget to the phrasebook cobalt. Its package stylesheet derives
@@ -342,7 +346,7 @@ footer a { color: var(--ink-2); }
       <span class="mark"><svg class="i" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Z"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/></svg></span>
       <h1>Sayback<small>a pocket pronunciation coach</small></h1>
     </div>
-    <span class="connect-chip"><polli-connect></polli-connect></span>
+    <polli-connect></polli-connect>
   </div>
 </header>
 
